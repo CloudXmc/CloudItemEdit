@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "clouditemedit",
+  "version": "${version}",
+  "name": "CloudItemEdit",
+  "description": "客户端物品、名称、Lore、NBT、实体和村民交易编辑器。基于 AnkiNBT 2.0.0 移植。",
+  "authors": ["xiaota888"],
+  "contributors": ["Ankiw (AnkiNBT)"],
+  "license": "GPL-3.0-only",
+  "icon": "assets/clouditemedit/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.clouditemedit.CloudItemEditFabric"],
+    "modmenu": ["com.clouditemedit.compat.ModMenuIntegration"]
+  },
+  "suggests": { "modmenu": ">=21.0.0" },
+  "mixins": ["clouditemedit.mixins.json"],
+  "depends": {
+    "java": ">=25",
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": "26.3"
+  }
+}
+

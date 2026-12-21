@@ -1,0 +1,41 @@
+/* Derived from AnkiNBT by Ankiw. Modified by xiaota888 for CloudItemEdit, 2026-12-21. GPL-3.0-only. */
+package com.clouditemedit.mixin;
+
+import com.clouditemedit.gui.InventoryEditorOverlay;
+import net.minecraft.client.KeyboardHandler;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.PreeditEvent;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(KeyboardHandler.class)
+public abstract class KeyboardHandlerMixin {
+    @Shadow @org.spongepowered.asm.mixin.Final
+    private Minecraft minecraft;
+
+    /**
+     * Container screens stay active while CloudItemEdit draws its editor as an overlay.
+     * Let vanilla deliver the event first so SDL/IME composition is never
+     * short-circuited, then mirror the committed codepoint into the overlay.
+     */
+    @Inject(method = "charTyped", at = @At("TAIL"))
+    private void clouditemedit$forwardOverlayCharacter(long window, CharacterEvent event, CallbackInfo ci) {
+        if (minecraft.gui.screen() != null) {
+            // The container has completed its normal dispatch; mirror the
+            // committed codepoint into the overlay's focused editor field.
+            InventoryEditorOverlay.handleCharTyped(minecraft.gui.screen(), event);
+        }
+    }
+
+    /** Forward IME composition text without cancelling the native callback. */
+    @Inject(method = "textEditing", at = @At("TAIL"))
+    private void clouditemedit$forwardOverlayPreedit(long window, PreeditEvent event, CallbackInfo ci) {
+        if (minecraft.gui.screen() != null) {
+            InventoryEditorOverlay.handlePreedit(minecraft.gui.screen(), event);
+        }
+    }
+}

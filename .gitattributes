@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.ttf binary
+*.jar binary
+# Preserve published JAR resources byte for byte.
+src/main/resources/** -text
+NOTICE.md -text

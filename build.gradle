@@ -1,0 +1,52 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19.6'
+    id 'java'
+}
+
+group = 'com.cloudxmc'
+version = project.mod_version
+base { archivesName = "CloudItemEdit-Fabric-mc$minecraft_version" }
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://api.modrinth.com/maven/'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+dependencies {
+    // Mod Menu 只在编译时提供接口，用户未安装时不加载集成类。
+    if (providers.gradleProperty('modMenuJar').isPresent()) {
+        compileOnly files(project.modMenuJar)
+    } else {
+        compileOnly("maven.modrinth:modmenu:$modmenu_version") { transitive = false }
+    }
+    minecraft "com.mojang:minecraft:$minecraft_version"
+    implementation "net.fabricmc:fabric-loader:$loader_version"
+    if (providers.gradleProperty('fabricModules').isPresent()) {
+        implementation fileTree(dir: project.fabricModules, include: ['*.jar'])
+    } else {
+        implementation "net.fabricmc.fabric-api:fabric-api:$fabric_version"
+    }
+}
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+    options.compilerArgs += ['-Xmaxerrs', '400']
+}
+jar { from 'LICENSE', 'NOTICE.md' }
+
+tasks.register('editorCheck', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.output + sourceSets.test.compileClasspath
+    mainClass = 'com.clouditemedit.gui.EditorCheck'
+    workingDir = layout.buildDirectory.get().asFile
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
+}
+check.dependsOn editorCheck
+
+tasks.named('test') { enabled = false } // editorCheck runs the standalone checks.
